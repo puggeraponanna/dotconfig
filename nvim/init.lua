@@ -20,8 +20,6 @@ require("config.lazy")
 
 local kmap = vim.keymap.set
 kmap("i", "jj", "<Esc>")
-kmap("n", ";", ":")
-kmap("n", ":", ";") -- keep f/t repeat
 kmap("t", "<esc><esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 kmap("n", "<space><space>x", "<cmd>source %<CR>", { desc = "Source file" })
 kmap("n", "<space>x", ":.lua<CR>", { desc = "Run Lua line" })
