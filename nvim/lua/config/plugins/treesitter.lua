@@ -1,28 +1,33 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
     config = function()
-      local configs = require("nvim-treesitter.configs")
-      configs.setup({
-        auto_install = true,
-        ignore_install = {},
-        modules = {},
-        ensure_installed = {
-          "c", "cpp",
-          "lua", "vim", "vimdoc",
-          "typescript", "tsx", "javascript",
-          "go",
-          "python",
-          "bash",
-          "json", "jsonc",
-          "yaml",
-          "nix",
-        },
-        sync_install = false,
-        highlight = { enable = true },
-        indent = { enable = true },
+      local parsers = {
+        "c", "cpp",
+        "lua", "vim", "vimdoc",
+        "typescript", "tsx", "javascript",
+        "go",
+        "python",
+        "bash",
+        "json",
+        "yaml",
+        "nix",
+      }
+
+      require("nvim-treesitter").install(parsers)
+      vim.treesitter.language.register("json", "jsonc")
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+        callback = function(args)
+          if pcall(vim.treesitter.start, args.buf) then
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
       })
-    end
-  }
+    end,
+  },
 }

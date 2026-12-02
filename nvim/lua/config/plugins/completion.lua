@@ -3,11 +3,11 @@ return {
     'saghen/blink.cmp',
     dependencies = 'rafamadriz/friendly-snippets',
 
-    version = 'v0.*',
+    version = '1.*',
     opts = {
       keymap = {
         preset = 'default',
-        ['C-y'] = {},
+        ['<C-y>'] = {},
         ['<CR>'] = { 'accept', 'fallback' },
         ['<esc>'] = { 'hide', 'fallback' },
         ['<S-Tab>'] = { 'select_prev', 'fallback' },
@@ -16,7 +16,6 @@ return {
         ['<Down>'] = { 'select_next', 'fallback' },
       },
       appearance = {
-        use_nvim_cmp_as_default = true,
         nerd_font_variant = 'mono'
       },
 

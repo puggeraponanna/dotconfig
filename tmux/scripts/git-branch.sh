@@ -1,6 +1,5 @@
 #!/usr/bin/env zsh
-[ -f $HOME/.zshrc ] && . $HOME/.zshrc
-
+eval "$(/opt/homebrew/bin/brew shellenv)"
 
 tmux_running=$(pgrep tmux)
 
@@ -9,21 +8,22 @@ if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
     exit 0
 fi
 
-current_branch=$(git branch --show-current)
-
-selected=$(git branch -r | sed "s|.*origin/||" | fzf)
+selected=$(git branch -r | grep -v 'HEAD' | sed 's|.*origin/||' | fzf)
 
 if [[ -z $selected ]]; then
     exit 0
 fi
 
-exists=$(git worktree list --porcelain | rg worktrees | rg $selected)
-
-project_root=$(git worktree list --porcelain | rg worktree | rg -v worktrees | sed "s|.*/User|/User|")
+exists=$(git worktree list --porcelain | rg worktrees | rg -F "$selected")
+project_root=$(git worktree list --porcelain | awk '/^worktree / {print $2; exit}')
 
 if [[ -z $exists ]]; then
-    mkdir -p $project_root/worktrees
-    git worktree add $project_root/worktrees/$selected $selected
+    mkdir -p "$project_root/worktrees"
+    if git show-ref --verify --quiet "refs/heads/$selected"; then
+        git worktree add "$project_root/worktrees/$selected" "$selected"
+    else
+        git worktree add -b "$selected" "$project_root/worktrees/$selected" "origin/$selected"
+    fi
 fi
 
-tmux new-window -n $selected -c $project_root/worktrees/$selected
+tmux new-window -n "$selected" -c "$project_root/worktrees/$selected"

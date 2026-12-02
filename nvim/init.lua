@@ -14,6 +14,12 @@ set.smartcase = true
 set.completeopt = { "menu", "menuone", "noselect" }
 set.scrolloff = 8
 set.background = "dark"
+set.expandtab = true
+set.undofile = true
+set.signcolumn = "yes"
+set.updatetime = 250
+set.splitright = true
+set.splitbelow = true
 
 require("config.lazy")
 
@@ -23,8 +29,8 @@ kmap("n", ";", ":")
 kmap("n", "<space><space>x", "<cmd>source %<CR>")
 kmap("n", "<space>x", ":.lua<CR>")
 kmap("v", "<space>x", ":lua<CR>")
-kmap("n", "<tab>", ":bn<CR>", { silent = true })
-kmap("n", "<S-tab>", ":bp<CR>", { silent = true })
+kmap("n", "<leader>bn", ":bn<CR>", { silent = true, desc = "Next buffer" })
+kmap("n", "<leader>bp", ":bp<CR>", { silent = true, desc = "Previous buffer" })
 kmap("n", "<leader>q", function()
   local qf_winid = vim.fn.getqflist({ winid = 0 }).winid
   if qf_winid > 0 then
@@ -34,4 +40,4 @@ kmap("n", "<leader>q", function()
     vim.cmd("copen")
   end
 end)
-kmap("n", "<leader>nt", ":NvimTreeToggle<CR>")
+kmap("t", "<esc><esc>", "<C-\\><C-n>")

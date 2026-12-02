@@ -5,6 +5,14 @@ export VISUAL=nvim
 
 alias vim=nvim
 
+# Completions
+autoload -Uz compinit
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+
 # fzf configurations
 eval "$(fzf --zsh)"
 export FZF_DEFAULT_COMMAND='fd --hidden --strip-cwd-prefix --exclude .git'
@@ -24,7 +32,7 @@ _fzf_compgen_dir() {
 }
 
 export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always --line-range :500 {}'"
-export FZF_ALT_C_OPTS="--preview 'eza --tree -color=always {} | head -200'"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --color=always {} | head -200'"
 
 _fzf_comprun() {
     local command=$1
@@ -41,14 +49,11 @@ _fzf_comprun() {
 # eza configurations
 alias ls="eza --color=always --git --no-filesize --icons=always --no-time --no-user --no-permissions"
 
-source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 eval "$(starship init zsh)"
 
-# Completions
-autoload -Uz compinit && compinit
-
 # rust to path
-export PATH="$(brew --prefix rustup)/bin:$PATH"
+export PATH="$HOMEBREW_PREFIX/opt/rustup/bin:$PATH"
 
 # haskell to path
 export PATH="$HOME/.ghcup/bin:$PATH"
@@ -67,3 +72,8 @@ _reset_cursor_on_prompt() {
 }
 precmd_functions+=(_reset_cursor_on_prompt)
 
+# Doom Emacs
+export PATH="$HOME/.config/emacs/bin:$PATH"
+
+# llvm
+export PATH="$PATH:$HOMEBREW_PREFIX/opt/llvm/bin"
