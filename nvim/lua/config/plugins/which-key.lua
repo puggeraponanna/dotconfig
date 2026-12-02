@@ -12,6 +12,7 @@ return {
       { "<leader>n", group = "File tree" },
       { "<leader>r", group = "Refactor" },
       { "<leader>t", group = "Terminal" },
+      { "<leader>x", group = "Diagnostics/Quickfix" },
     },
   },
   keys = {
