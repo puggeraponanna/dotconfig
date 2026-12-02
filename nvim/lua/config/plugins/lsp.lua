@@ -1,14 +1,16 @@
-local on_attach = function(_, bufnr)
-  vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, { buffer = bufnr })
-  vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { buffer = bufnr })
-  vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = bufnr })
-  vim.keymap.set('n', 'gr', require('telescope.builtin').lsp_references, { buffer = bufnr })
-  vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, { buffer = bufnr })
-  vim.keymap.set('n', 'K', vim.lsp.buf.hover, { buffer = bufnr })
-  vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, { buffer = bufnr })
-  vim.keymap.set('n', '<leader>fm', vim.lsp.buf.format, { buffer = bufnr })
+local function lsp_keymaps(bufnr)
+  local map = function(lhs, rhs, desc)
+    vim.keymap.set('n', lhs, rhs, { buffer = bufnr, desc = desc })
+  end
+  map('<leader>rn', vim.lsp.buf.rename, 'Rename symbol')
+  map('<leader>ca', vim.lsp.buf.code_action, 'Code action')
+  map('gd', vim.lsp.buf.definition, 'Go to definition')
+  map('gr', require('telescope.builtin').lsp_references, 'References')
+  map('gi', require('telescope.builtin').lsp_implementations, 'Implementations')
+  map('K', vim.lsp.buf.hover, 'Hover')
+  map('gD', vim.lsp.buf.declaration, 'Go to declaration')
+  map('<leader>fm', vim.lsp.buf.format, 'Format buffer')
 end
-
 
 return {
   {
@@ -31,12 +33,13 @@ return {
           "yamlls",
           "lua_ls",
           "ts_ls",
-          "rust_analyzer",
+          -- rust_analyzer comes from the project's nix flake via direnv, not Mason
           "gopls",
           "pyright",
           "zls",
         },
-        automatic_installation = true,
+        -- Servers are enabled explicitly in nvim-lspconfig's config below.
+        automatic_enable = false,
       })
     end,
   },
@@ -56,6 +59,15 @@ return {
       "williamboman/mason-lspconfig.nvim",
     },
     config = function()
+      -- LspAttach fires for every server, unlike a "*" on_attach which
+      -- per-server configs (ts_ls, pyright, clangd, rust_analyzer) override.
+      vim.api.nvim_create_autocmd('LspAttach', {
+        group = vim.api.nvim_create_augroup('LspKeymaps', { clear = true }),
+        callback = function(args)
+          lsp_keymaps(args.buf)
+        end,
+      })
+
       local lsp_servers = {
         "bashls",
         "clangd",
@@ -70,19 +82,31 @@ return {
         -- "hls",
         "zls",
       }
+      vim.lsp.enable(lsp_servers)
 
-      for _, server in ipairs(lsp_servers) do
-        vim.lsp.enable(server)
-      end
-
-      vim.lsp.config("*", {
-        on_attach = on_attach,
-      })
+      -- Format on save. Toggle with :FormatToggle (global) or :FormatToggle!
+      -- (current buffer only).
+      vim.api.nvim_create_user_command('FormatToggle', function(opts)
+        if opts.bang then
+          vim.b.disable_autoformat = not vim.b.disable_autoformat
+          vim.notify('Autoformat (buffer): ' .. (vim.b.disable_autoformat and 'off' or 'on'))
+        else
+          vim.g.disable_autoformat = not vim.g.disable_autoformat
+          vim.notify('Autoformat (global): ' .. (vim.g.disable_autoformat and 'off' or 'on'))
+        end
+      end, { bang = true })
 
       vim.api.nvim_create_autocmd('BufWritePre', {
         group = vim.api.nvim_create_augroup('LspFormattingGroup', { clear = true }),
         callback = function(args)
-          vim.lsp.buf.format({ bufnr = args.buf, async = false })
+          if vim.g.disable_autoformat or vim.b[args.buf].disable_autoformat then
+            return
+          end
+          local clients = vim.lsp.get_clients({ bufnr = args.buf, method = 'textDocument/formatting' })
+          if #clients == 0 then
+            return
+          end
+          vim.lsp.buf.format({ bufnr = args.buf, async = false, timeout_ms = 2000 })
         end,
       })
     end
