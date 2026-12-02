@@ -1,23 +1,21 @@
-# gh-dash Atom One Dark Theme Config
+# gh-dash Rosé Pine accents.
+# Foreground/background are left unset so gh-dash's own light/dark-adaptive
+# defaults apply; accents use mid-tone Rosé Pine colors readable on both
+# main (dark) and dawn (light).
 theme:
   ui:
     table:
       showSeparator: true
     colors:
-      foreground: "#abb2bf"
-      background: "#21252a"
-      active: "#e5c07b"
-      inactive: "#3e4452"
+      active: "#d7827e"   # rose
   text:
-    primary: "#abb2bf"
-    secondary: "#5c6370"
-    success: "#98c379"
-    error: "#e06c75"
-    warning: "#d19a66"
-    link: "#61afef"
+    success: "#31748f"    # pine
+    error: "#eb6f92"      # love
+    warning: "#ea9d34"    # gold
+    link: "#56949f"       # foam
   colors:
     status:
-      merged: "#c678dd"
-      closed: "#e06c75"
-      open: "#98c379"
-      draft: "#5c6370"
+      merged: "#907aa9"   # iris
+      closed: "#eb6f92"   # love
+      open: "#31748f"     # pine
+      draft: "#9893a5"    # muted
