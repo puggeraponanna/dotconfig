@@ -22,6 +22,8 @@ return {
       typescriptreact = { "prettier" },
       json = { "prettier" },
       yaml = { "prettier" },
+      verilog = { "verible" },
+      systemverilog = { "verible" },
     },
     format_on_save = {
       timeout_ms = 500,

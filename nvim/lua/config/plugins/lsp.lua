@@ -33,6 +33,7 @@ return {
           "rust_analyzer",
           "gopls",
           "pyright",
+          "verible",
           "zls",
         },
         automatic_installation = true,

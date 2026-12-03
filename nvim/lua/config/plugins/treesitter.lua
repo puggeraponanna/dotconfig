@@ -15,6 +15,7 @@ return {
         "json",
         "yaml",
         "nix",
+        "verilog",
       }
 
       require("nvim-treesitter").install(parsers)
